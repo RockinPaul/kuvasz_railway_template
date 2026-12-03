@@ -9,7 +9,7 @@ A one-click [Railway](https://railway.com) template for [kuvasz](https://github.
 | Service | Runs | Source |
 |---|---|---|
 | `kuvasz` | kuvasz 4.9.0, port 8080 | this repo's `Dockerfile` (`FROM kuvaszmonitoring/kuvasz:4.9.0`) |
-| `Postgres` | PostgreSQL, private network only | Railway's PostgreSQL image, with a volume |
+| `Postgres` | PostgreSQL 18, private network only | `postgres/Dockerfile` (`FROM ghcr.io/railwayapp-templates/postgres-ssl:18` with `PGDATA` baked in), 5 GB volume |
 
 Healthcheck `/api/v2/health` (300 s timeout for first-start migrations). Restart policy: always.
 
@@ -33,13 +33,15 @@ MCP: `https://YOUR-DOMAIN/mcp`, bearer token `ADMIN_MCP_API_KEY` (the REST key i
 | `ADMIN_API_KEY` | `${{secret(32)}}` | REST API key. |
 | `ADMIN_MCP_API_KEY` | `${{secret(32)}}` | MCP key, separate from the REST key. |
 | `MICRONAUT_SECURITY_TOKEN_JWT_SIGNATURES_SECRET_GENERATOR_SECRET` | `${{secret(64)}}` | Signs web sessions; fixed so logins survive restarts. |
-| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` | `${{Postgres.PG*}}` references | Database connection over the private network. |
+| `DATABASE_HOST` | `${{Postgres.RAILWAY_PRIVATE_DOMAIN}}` | Database host on the private network. |
+| `DATABASE_PASSWORD` | `${{Postgres.POSTGRES_PASSWORD}}` | Database password, generated on the `Postgres` service (`${{secret(32)}}`). |
 
-Set in the image: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC`. Every other setting in the [configuration reference](https://kuvasz-uptime.dev/setup/configuration/) can be added as a variable (OIDC, retention, metrics exporters, SMTP).
+Set in the image: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC`, `DATABASE_PORT=5432`, `DATABASE_NAME=postgres`, `DATABASE_USER=postgres`. Every other setting in the [configuration reference](https://kuvasz-uptime.dev/setup/configuration/) can be added as a variable (OIDC, retention, metrics exporters, SMTP).
 
 ## How it fits together
 
 - **Bind:** kuvasz (Micronaut/Netty) listens on `[::]:8080`, which accepts IPv4 and IPv6, so the public edge and the private network both reach it.
+- **Postgres without literal variables:** the stock Railway Postgres service carries fixed-value variables (`PGDATA`, `POSTGRES_USER`, …) that template generation turns into blank required fields. The template's `Postgres` builds `postgres/Dockerfile` instead, which bakes `PGDATA` into the image and uses the image's default user and database, so only the generated password remains a variable.
 - **No app volume:** all state is in Postgres. The image's `/config/kuvasz.yml` is upstream's empty placeholder; YAML-as-code needs a file you add yourself.
 - **Memory:** upstream caps the heap at 192 MB (`JAVA_TOOL_OPTIONS`). Raise it with that variable if you run hundreds of monitors.
 - **Not supported:** Docker container monitors (they need the host's Docker socket). Email alerts need SMTP, which Railway blocks below the Pro plan; use Slack, Discord, Telegram, PagerDuty, ntfy or webhooks.

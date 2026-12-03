@@ -7,7 +7,7 @@
 kuvasz is a single JVM service backed by PostgreSQL. On Railway the template runs two services:
 
 - **`kuvasz`**: the web UI, REST API, MCP server and the checkers, behind a public HTTPS domain. The JVM heap is capped at 192 MB upstream, so the service needs well under 512 MB of RAM.
-- **`Postgres`**: Railway's PostgreSQL, reachable only over the private network. Monitors, check history, status pages and settings live there, so they survive redeploys.
+- **`Postgres`**: PostgreSQL 18 (Railway's image), reachable only over the private network, with a 5 GB volume. Monitors, check history, status pages and settings live there, so they survive redeploys.
 
 Login is on from the first second. The template generates:
 
@@ -42,8 +42,8 @@ Anonymous visitors only get the login page and `/api/v2/health`.
 
 ### Implementation Details
 
-- **`kuvasz`**: built from the template repo's `Dockerfile`, which is `FROM kuvaszmonitoring/kuvasz:4.9.0` plus three settings: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true` and `TZ=UTC`. Port 8080, IPv4 and IPv6. Healthcheck `/api/v2/health` with a 300-second timeout, because database migrations run before the first start completes. Restart policy: always.
-- **Database connection:** `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER` and `DATABASE_PASSWORD` reference the `Postgres` service.
+- **`kuvasz`**: built from the template repo's `Dockerfile`, which is `FROM kuvaszmonitoring/kuvasz:4.9.0` plus fixed settings: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC` and the database port, name and user. Port 8080, IPv4 and IPv6. Healthcheck `/api/v2/health` with a 300-second timeout, because database migrations run before the first start completes. Restart policy: always.
+- **Database connection:** `DATABASE_HOST` and `DATABASE_PASSWORD` reference the `Postgres` service; port, database and user are the image defaults baked into the `kuvasz` image. The `Postgres` service builds `postgres/Dockerfile`, Railway's PostgreSQL image with its data directory set, so the template has no blank fields.
 - **REST API:** send `X-API-KEY: <ADMIN_API_KEY>` or `Authorization: Bearer <ADMIN_API_KEY>`.
 - **MCP:** point your client at `https://YOUR-DOMAIN/mcp` with `ADMIN_MCP_API_KEY` as the bearer token. The REST key does not work there.
 - **Not applicable on Railway:** Docker container monitoring, which needs the host's Docker socket.
