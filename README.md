@@ -43,7 +43,9 @@ Set in the image: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC`, `DATAB
 - **Bind:** kuvasz (Micronaut/Netty) listens on `[::]:8080`, which accepts IPv4 and IPv6, so the public edge and the private network both reach it.
 - **Postgres without literal variables:** the stock Railway Postgres service carries fixed-value variables (`PGDATA`, `POSTGRES_USER`, …) that template generation turns into blank required fields. The template's `Postgres` builds `postgres/Dockerfile` instead, which bakes `PGDATA` into the image and uses the image's default user and database, so only the generated password remains a variable.
 - **No app volume:** all state is in Postgres. The image's `/config/kuvasz.yml` is upstream's empty placeholder; YAML-as-code needs a file you add yourself.
-- **Memory:** upstream caps the heap at 192 MB (`JAVA_TOOL_OPTIONS`). Raise it with that variable if you run hundreds of monitors.
+- **Memory:** upstream caps the heap at 192 MB (`JAVA_TOOL_OPTIONS`); the process uses more than that in total (JVM and Netty native memory). Raise the heap with that variable if you run hundreds of monitors.
+- **Public routes:** besides the login page and `/api/v2/health`, published status pages and push-monitor heartbeat URLs are anonymous by design. Heartbeat URLs carry a per-monitor secret; treat them as credentials.
+- **OIDC:** with `ENABLE_OIDC=true` every identity the provider accepts gets full rights and the admin password is no longer used; set `OIDC_ALLOWED_EMAILS` or restrict at the provider.
 - **Not supported:** Docker container monitors (they need the host's Docker socket). Email alerts need SMTP, which Railway blocks below the Pro plan; use Slack, Discord, Telegram, PagerDuty, ntfy or webhooks.
 
 ## Upgrading
