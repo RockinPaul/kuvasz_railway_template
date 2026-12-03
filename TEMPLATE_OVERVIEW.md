@@ -1,0 +1,57 @@
+# Deploy and Host kuvasz on Railway
+
+[kuvasz](https://github.com/kuvasz-uptime/kuvasz) (pronounced "KOO-vos") is an open-source uptime and SSL monitor: HTTP, TCP, ICMP, DNS and push (heartbeat) monitors, SSL certificate expiry checks, public status pages, maintenance windows, incident notes, alerts to Slack, Discord, Telegram, PagerDuty, ntfy and webhooks, a REST API, YAML-as-code and a built-in MCP server for AI assistants. This template deploys the official `kuvaszmonitoring/kuvasz:4.9.0` image with a PostgreSQL database, login enabled and every credential generated. No inputs are needed.
+
+## About Hosting kuvasz
+
+kuvasz is a single JVM service backed by PostgreSQL. On Railway the template runs two services:
+
+- **`kuvasz`**: the web UI, REST API, MCP server and the checkers, behind a public HTTPS domain. The JVM heap is capped at 192 MB upstream, so the service needs well under 512 MB of RAM.
+- **`Postgres`**: Railway's PostgreSQL, reachable only over the private network. Monitors, check history, status pages and settings live there, so they survive redeploys.
+
+Login is on from the first second. The template generates:
+
+- the admin password (`ADMIN_PASSWORD`, 24 characters, user `admin`);
+- a REST API key (`ADMIN_API_KEY`);
+- a separate MCP key (`ADMIN_MCP_API_KEY`);
+- the JWT signing secret, so web sessions survive restarts.
+
+Anonymous visitors only get the login page and `/api/v2/health`.
+
+**First login:** in Railway, open the `kuvasz` service → Variables, copy `ADMIN_PASSWORD`, and sign in at `https://YOUR-DOMAIN` as `admin`.
+
+## Common Use Cases
+
+- Uptime and response-time monitoring for websites, APIs and Railway services, with alerts to chat or on-call tools.
+- SSL certificate expiry warnings before customers see a browser error.
+- Public or private status pages for your products.
+- Heartbeat (push) monitors for cron jobs and background workers.
+- Letting an AI assistant read and manage monitors through MCP at `/mcp`.
+
+## Dependencies for kuvasz Hosting
+
+- A Railway account. Both services are included in this template.
+- Optional: a Slack, Discord, Telegram, PagerDuty or other webhook for alerts. Email alerts need SMTP, which Railway blocks below the Pro plan.
+
+### Deployment Dependencies
+
+- [kuvasz on GitHub](https://github.com/kuvasz-uptime/kuvasz) (AGPL-3.0)
+- [kuvasz documentation](https://kuvasz-uptime.dev)
+- [Official Docker image](https://hub.docker.com/r/kuvaszmonitoring/kuvasz)
+- [This template's repository](https://github.com/RockinPaul/kuvasz_railway_template)
+
+### Implementation Details
+
+- **`kuvasz`**: built from the template repo's `Dockerfile`, which is `FROM kuvaszmonitoring/kuvasz:4.9.0` plus three settings: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true` and `TZ=UTC`. Port 8080, IPv4 and IPv6. Healthcheck `/api/v2/health` with a 300-second timeout, because database migrations run before the first start completes. Restart policy: always.
+- **Database connection:** `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER` and `DATABASE_PASSWORD` reference the `Postgres` service.
+- **REST API:** send `X-API-KEY: <ADMIN_API_KEY>` or `Authorization: Bearer <ADMIN_API_KEY>`.
+- **MCP:** point your client at `https://YOUR-DOMAIN/mcp` with `ADMIN_MCP_API_KEY` as the bearer token. The REST key does not work there.
+- **Not applicable on Railway:** Docker container monitoring, which needs the host's Docker socket.
+- **Configuration:** any setting from the [configuration reference](https://kuvasz-uptime.dev/setup/configuration/) can be added as a service variable, for example `ENABLE_OIDC` for single sign-on or the retention days.
+- **Upgrading:** the template repo pins the image by tag. Back up the Postgres volume first; kuvasz migrates the schema at start and does not support downgrades.
+
+## Why Deploy kuvasz on Railway?
+
+Railway is a singular platform to deploy your infrastructure stack. Railway will host your infrastructure so you don't have to deal with configuration, while allowing you to vertically and horizontally scale it.
+
+By deploying kuvasz on Railway, you are one step closer to supporting a complete full-stack application with minimal burden. Host your servers, databases, AI agents, and more on Railway.
