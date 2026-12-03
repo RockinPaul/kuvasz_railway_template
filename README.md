@@ -2,7 +2,7 @@
 
 A one-click [Railway](https://railway.com) template for [kuvasz](https://github.com/kuvasz-uptime/kuvasz), the open-source uptime and SSL monitor with status pages, a REST API and an MCP server.
 
-Status: built and tested as a Railway template draft; the marketplace listing is not published yet. Until then, deploy it from this repo the same way the template does (see the services and variables below).
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/kuvasz)
 
 ## What it deploys
 
