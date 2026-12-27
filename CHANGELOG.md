@@ -19,6 +19,12 @@
 2. Redeploy `kuvasz` from this repo's `main`. `Postgres` is unchanged.
 3. If a script signs in with `Authorization: Basic`, switch it to `X-API-KEY: YOUR-ADMIN_API_KEY`.
 
+Rehearsed on Railway on 2026-12-27 with two one-click copies of the published template:
+
+- **In place:** a copy on 4.9.0 got an HTTP monitor and a push monitor with one heartbeat, then its `kuvasz` service was redeployed from this version. Flyway went from 37 to 40 applied migrations (`V38` to `V40` in under a second), the healthcheck ran and passed, both monitors kept their ids, settings and `UP` status, the HTTP monitor went on checking every minute, a new heartbeat was accepted on the old push URL, and the old monitor took a meta value.
+- **Fresh:** a copy whose database was dropped and recreated first, so 4.11.1 built the schema itself: 40 migrations in three seconds, healthcheck passed, new monitors reached `UP`.
+- On both: `/api/v2/health` 200 without credentials; the monitor API 401 without a key, with the MCP key and with `Authorization: Basic` (200 with Basic on 4.9.0); `/api/v2/routes`, `/beans`, `/info`, `/metrics` and `/threaddump` 404 with the API key (`/routes` was 200 on 4.9.0); the login form signs in with `ADMIN_PASSWORD` and rejects a wrong password; `/login` carries `X-Frame-Options: SAMEORIGIN`; `/mcp` 401 without a token and with the REST key, 200 with `ADMIN_MCP_API_KEY`, 52 tools.
+
 ## 2026-12-03 — first release
 
 - `kuvasz` from `kuvaszmonitoring/kuvasz:4.9.0` (released 2026-11-29) with `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC`.
