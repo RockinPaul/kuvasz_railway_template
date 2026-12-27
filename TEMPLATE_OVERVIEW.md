@@ -1,6 +1,6 @@
 # Deploy and Host kuvasz on Railway
 
-[kuvasz](https://github.com/kuvasz-uptime/kuvasz) (pronounced "KOO-vos") is an open-source uptime and SSL monitor: HTTP, TCP, ICMP, DNS and push (heartbeat) monitors, SSL certificate expiry checks, public status pages, maintenance windows, incident notes, alerts to Slack, Discord, Telegram, PagerDuty, ntfy and webhooks, a REST API, YAML-as-code and a built-in MCP server for AI assistants. This template deploys the official `kuvaszmonitoring/kuvasz:4.9.0` image with a PostgreSQL database, login enabled and every credential generated. No inputs are needed.
+[kuvasz](https://github.com/kuvasz-uptime/kuvasz) (pronounced "KOO-vos") is an open-source uptime and SSL monitor: HTTP, TCP, ICMP, DNS and push (heartbeat) monitors, SSL certificate expiry checks, public status pages, maintenance windows, incident notes, alerts to Slack, Discord, Telegram, PagerDuty, ntfy and webhooks, a REST API, YAML-as-code and a built-in MCP server for AI assistants. This template deploys the official `kuvaszmonitoring/kuvasz:4.11.1` image with a PostgreSQL database, login enabled and every credential generated. No inputs are needed.
 
 ## About Hosting kuvasz
 
@@ -42,7 +42,7 @@ Anonymous visitors get only the login page, `/api/v2/health`, the status pages y
 
 ### Implementation Details
 
-- **`kuvasz`**: built from the template repo's `Dockerfile`, which is `FROM kuvaszmonitoring/kuvasz:4.9.0` plus fixed settings: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC` and the database port, name and user. Port 8080, IPv4 and IPv6. Healthcheck `/api/v2/health` with a 300-second timeout, because database migrations run before the first start completes. Restart policy: always.
+- **`kuvasz`**: built from the template repo's `Dockerfile`, which is `FROM kuvaszmonitoring/kuvasz:4.11.1` plus fixed settings: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC` and the database port, name and user. Port 8080, IPv4 and IPv6. Healthcheck `/api/v2/health` with a 300-second timeout, because database migrations run before the first start completes. Restart policy: always.
 - **Database connection:** `DATABASE_HOST` and `DATABASE_PASSWORD` reference the `Postgres` service; port, database and user are the image defaults baked into the `kuvasz` image. The `Postgres` service builds `postgres/Dockerfile`, Railway's PostgreSQL image with its data directory set, so the template has no blank fields.
 - **REST API:** send `X-API-KEY: YOUR-ADMIN_API_KEY` or `Authorization: Bearer YOUR-ADMIN_API_KEY`.
 - **MCP:** point your client at `https://YOUR-DOMAIN/mcp` with `ADMIN_MCP_API_KEY` as the bearer token. The REST key does not work there.
