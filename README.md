@@ -8,7 +8,7 @@ A one-click [Railway](https://railway.com) template for [kuvasz](https://github.
 
 | Service | Runs | Source |
 |---|---|---|
-| `kuvasz` | kuvasz 4.9.0, port 8080 | this repo's `Dockerfile` (`FROM kuvaszmonitoring/kuvasz:4.9.0`) |
+| `kuvasz` | kuvasz 4.11.1, port 8080 | this repo's `Dockerfile` (`FROM kuvaszmonitoring/kuvasz:4.11.1`) |
 | `Postgres` | PostgreSQL 18, private network only | `postgres/Dockerfile` (`FROM ghcr.io/railwayapp-templates/postgres-ssl:18` with `PGDATA` baked in), 5 GB volume |
 
 Healthcheck `/api/v2/health` (300 s timeout for first-start migrations). Restart policy: always.
@@ -36,7 +36,7 @@ MCP: `https://YOUR-DOMAIN/mcp`, bearer token `ADMIN_MCP_API_KEY` (the REST key i
 | `DATABASE_HOST` | `${{Postgres.RAILWAY_PRIVATE_DOMAIN}}` | Database host on the private network. |
 | `DATABASE_PASSWORD` | `${{Postgres.POSTGRES_PASSWORD}}` | Database password, generated on the `Postgres` service (`${{secret(32)}}`). |
 
-Set in the image: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC`, `DATABASE_PORT=5432`, `DATABASE_NAME=postgres`, `DATABASE_USER=postgres`. Every other setting in the [configuration reference](https://kuvasz-uptime.dev/setup/configuration/) can be added as a variable (OIDC, retention, metrics exporters, SMTP).
+Set in the image: `ADMIN_USER=admin`, `ENABLE_MCP_SERVER=true`, `TZ=UTC`, `DATABASE_PORT=5432`, `DATABASE_NAME=postgres`, `DATABASE_USER=postgres`. Two optional switches worth knowing: `ENABLE_MCP_READ_ONLY_MODE=true` limits MCP clients to reading, and `ENABLE_FAILED_AUTHENTICATION_LOGGING=true` logs failed logins and wrong API keys. Every other setting in the [configuration reference](https://kuvasz-uptime.dev/setup/configuration/) can be added as a variable (OIDC, retention, metrics exporters, SMTP).
 
 ## How it fits together
 
